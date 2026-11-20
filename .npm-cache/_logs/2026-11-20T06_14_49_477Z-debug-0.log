@@ -1,0 +1,18 @@
+0 verbose cli D:\app_load\nodejs\node.exe D:\app_load\nodejs\node_modules\npm\bin\npm-cli.js
+1 info using npm@11.16.0
+2 info using node@v24.18.0
+3 silly config load:file:D:\app_load\nodejs\node_modules\npm\npmrc
+4 silly config load:file:C:\Users\Administrator\.codex\visualizations\2026\11\20\***\frontend-check\.npmrc
+5 silly config load:file:C:\Users\Administrator\.npmrc
+6 silly config load:file:C:\Users\Administrator\.codex\visualizations\2026\11\20\***\frontend-check\etc\npmrc
+7 verbose title npm run build
+8 verbose argv "run" "build" "--prefix" "C:\\Users\\Administrator\\.codex\\visualizations\\2026\\11\\20\\***\\frontend-check"
+9 verbose logfile logs-max:10 dir:C:\Users\Administrator\Desktop\agent_lianghua\.npm-cache\_logs\2026-11-20T06_14_49_477Z-
+10 verbose logfile C:\Users\Administrator\Desktop\agent_lianghua\.npm-cache\_logs\2026-11-20T06_14_49_477Z-debug-0.log
+11 silly logfile done cleaning log files
+12 verbose cwd C:\Users\Administrator\Desktop\agent_lianghua
+13 verbose os Windows_NT 10.0.26200
+14 verbose node v24.18.0
+15 verbose npm  v11.16.0
+16 verbose exit 1
+17 verbose code 1

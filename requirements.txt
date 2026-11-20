@@ -1,0 +1,5 @@
+pandas>=2.0
+fastapi>=0.110
+uvicorn>=0.29
+pytest>=8.0
+akshare>=1.16.0

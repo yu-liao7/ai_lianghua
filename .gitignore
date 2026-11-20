@@ -1,0 +1,14 @@
+__pycache__/
+*.py[cod]
+.venv/
+.env
+quant_agent.db*
+runs/
+data/market/
+data/daily/
+data/logs/
+.pytest_cache/
+.pytest-work-*/
+frontend/node_modules/
+frontend/dist/
+frontend/.npm-cache/
