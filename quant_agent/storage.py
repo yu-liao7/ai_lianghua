@@ -45,6 +45,22 @@ class Store:
         if not row: return None
         return {"run_id": row[0], "status": row[1], "config": json.loads(row[2]), "metrics": json.loads(row[3]), "created_at": row[4], **json.loads(row[5])}
 
+    def dashboard_overview(self):
+        with self._connection() as db:
+            market = db.execute("SELECT COUNT(DISTINCT symbol), COUNT(*), MAX(trade_date), MAX(collected_at) FROM market_bars WHERE frequency='1d' AND adjustment='none'").fetchone()
+            count = db.execute("SELECT COUNT(*) FROM runs").fetchone()[0]
+            rows = db.execute("SELECT run_id,status,config,metrics,created_at FROM runs ORDER BY created_at DESC, run_id DESC LIMIT 20").fetchall()
+        return {"market": dict(zip(("symbols", "bars", "latest_trade_date", "collected_at"), market)),
+                "run_count": count, "runs": [{"run_id": r[0], "status": r[1], "config": json.loads(r[2]), "metrics": json.loads(r[3]), "created_at": r[4]} for r in rows]}
+
+    def list_runs(self, page=1, page_size=10):
+        page = max(1, int(page)); page_size = min(100, max(1, int(page_size))); offset = (page - 1) * page_size
+        with self._connection() as db:
+            total = db.execute("SELECT COUNT(*) FROM runs").fetchone()[0]
+            rows = db.execute("SELECT run_id,status,config,metrics,created_at FROM runs ORDER BY created_at DESC, run_id DESC LIMIT ? OFFSET ?", (page_size, offset)).fetchall()
+        return {"page": page, "page_size": page_size, "total": total, "pages": (total + page_size - 1) // page_size,
+                "items": [{"run_id": r[0], "status": r[1], "config": json.loads(r[2]), "metrics": json.loads(r[3]), "created_at": r[4]} for r in rows]}
+
     def upsert_market_bars(self, symbol, adjustment, provider, bars):
         now = datetime.utcnow().isoformat()
         rows = [(symbol, "1d", adjustment, str(bar["date"])[:10], bar.get("open"), bar.get("high"), bar.get("low"), bar.get("close"), bar.get("volume"), bar.get("amount"), bar.get("turnover_rate"), provider, now) for bar in bars]

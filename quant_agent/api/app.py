@@ -58,6 +58,10 @@ def create_app():
             raise HTTPException(status_code=422, detail=str(exc)) from exc
         return _backtest_response(result, service)
 
+    @app.get("/v1/research/runs")
+    def list_research_runs(page: int = Query(default=1, ge=1), page_size: int = Query(default=10, ge=1, le=100)):
+        return service.store.list_runs(page, page_size)
+
     @app.get("/v1/research/runs/{run_id}")
     def get_run(run_id: str):
         result = service.store.get_run(run_id)
@@ -73,6 +77,11 @@ def create_app():
     @app.post("/v1/paper/orders/{order_id}/fill")
     def paper_fill(order_id: str, payload: dict):
         return service.fill_paper_order(order_id, float(payload["price"])).__dict__
+
+    @app.get("/v1/paper/account")
+    def paper_account():
+        return {"cash": service.paper.cash, "positions": service.paper.positions,
+                "orders": [order.__dict__ for order in service.paper.orders]}
 
     @app.get("/health")
     def health():
@@ -146,6 +155,13 @@ def create_app():
     hot_ranking = HotRankingService()
     from ..market.full_market import FullMarketCollector
     full_market = FullMarketCollector()
+
+    @app.get("/v1/dashboard/overview")
+    def dashboard_overview(page: int = Query(default=1, ge=1), page_size: int = Query(default=10, ge=1, le=100)):
+        from datetime import datetime, timezone
+        return {"api_version": "v1", "generated_at": datetime.now(timezone.utc).isoformat(),
+                **service.store.dashboard_overview(), "runs_page": service.store.list_runs(page, page_size),
+                "collection_jobs": full_market.summaries(page, page_size)}
 
     @app.post("/v1/data-collection/full-market/jobs", status_code=202)
     def create_full_market_job(payload: dict):

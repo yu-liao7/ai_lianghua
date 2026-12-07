@@ -37,3 +37,4 @@ class AuditEvent:
 
     def as_dict(self):
         return asdict(self)
+

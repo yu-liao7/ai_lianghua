@@ -94,6 +94,15 @@ class FullMarketCollector:
         with self.lock:
             return copy.deepcopy(self.jobs.get(job_id))
 
+    def summaries(self, page=1, page_size=20):
+        fields = ("job_id", "status", "start", "end", "adjustment", "created_at", "total", "completed", "succeeded", "failed", "current_symbol", "error", "csv_download_url")
+        with self.lock:
+            all_jobs = sorted(self.jobs.values(), key=lambda j: j["created_at"], reverse=True)
+            page = max(1, int(page)); page_size = min(100, max(1, int(page_size)))
+            jobs = all_jobs[(page - 1) * page_size:page * page_size]
+            return {"page": page, "page_size": page_size, "total": len(all_jobs), "pages": (len(all_jobs) + page_size - 1) // page_size,
+                    "items": [{key: job.get(key) for key in fields} for job in jobs]}
+
     def _run(self, job_id):
         job = self.jobs[job_id]
         try:
